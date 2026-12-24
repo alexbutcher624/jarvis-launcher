@@ -1,0 +1,2 @@
+-keep class com.jarvis.launcher.ai.** { *; }
+-keepclassmembers class * { native <methods>; }
