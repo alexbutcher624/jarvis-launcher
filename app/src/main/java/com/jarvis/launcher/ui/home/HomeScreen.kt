@@ -140,15 +140,7 @@ fun HomeScreen(
                 StatusBar()
             }
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .pointerInput(Unit) {
-                        detectTapGestures(onDoubleTap = { jarvisOpen = true })
-                    },
-                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-            ) {
-                val roleManager = androidx.compose.ui.platform.LocalContext.current.getSystemService(android.app.role.RoleManager::class.java)
+            val roleManager = context.getSystemService(android.app.role.RoleManager::class.java)
             val isDefaultHome = roleManager?.isRoleHeld(android.app.role.RoleManager.ROLE_HOME) == true
             if (!isDefaultHome) {
                 androidx.compose.material3.TextButton(
@@ -159,7 +151,15 @@ fun HomeScreen(
                 }
             }
 
-            ClockWidget(modifier = Modifier.weight(1f))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .pointerInput(Unit) {
+                        detectTapGestures(onDoubleTap = { jarvisOpen = true })
+                    },
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+            ) {
+                ClockWidget(modifier = Modifier.weight(1f))
                 BatteryRingWidget(modifier = Modifier.padding(end = 24.dp))
             }
 
