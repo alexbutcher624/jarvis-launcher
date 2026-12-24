@@ -8,8 +8,12 @@ object NotificationRepository {
     private val _notifications = MutableStateFlow<List<StatusBarNotification>>(emptyList())
     val notifications: StateFlow<List<StatusBarNotification>> = _notifications
 
+    private val _badges = MutableStateFlow<Map<String, Int>>(emptyMap())
+    val badges: StateFlow<Map<String, Int>> = _badges
+
     fun update(list: List<StatusBarNotification>) {
         _notifications.value = list.sortedByDescending { it.postTime }
+        _badges.value = list.groupingBy { it.packageName }.eachCount()
     }
 
     fun clear() {

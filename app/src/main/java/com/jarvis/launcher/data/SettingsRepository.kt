@@ -13,6 +13,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import org.json.JSONArray
 import org.json.JSONObject
 
 private val Context.settingsStore: DataStore<Preferences> by preferencesDataStore("jarvis_settings")
@@ -41,6 +42,25 @@ class SettingsRepository(private val context: Context) {
         val PRIMARY_PROVIDER = stringPreferencesKey("primary_provider")
         val SECONDARY_PROVIDER = stringPreferencesKey("secondary_provider")
         val API_KEYS = stringPreferencesKey("api_keys_json")
+        val CHAT_HISTORY = stringPreferencesKey("chat_history_json")
+    }
+
+    val chatHistory: Flow<List<Pair<String, String>>> = store.data.map { prefs ->
+        runCatching {
+            val arr = JSONArray(prefs[CHAT_HISTORY] ?: "[]")
+            (0 until arr.length()).map { i ->
+                val o = arr.getJSONObject(i)
+                o.getString("role") to o.getString("text")
+            }
+        }.getOrElse { emptyList() }
+    }
+
+    suspend fun saveChatHistory(history: List<Pair<String, String>>) {
+        val arr = JSONArray()
+        history.takeLast(40).forEach { (role, text) ->
+            arr.put(JSONObject().put("role", role).put("text", text))
+        }
+        store.edit { it[CHAT_HISTORY] = arr.toString() }
     }
 
     val theme: Flow<String> = store.data.map { it[THEME] ?: "ios_dark" }

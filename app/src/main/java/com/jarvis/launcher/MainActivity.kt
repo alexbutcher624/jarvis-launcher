@@ -1,7 +1,7 @@
 package com.jarvis.launcher
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,7 +17,7 @@ import com.jarvis.launcher.ui.home.HomeViewModel
 import com.jarvis.launcher.ui.splash.SplashScreen
 import com.jarvis.launcher.ui.theme.JarvisTheme
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
 
     private val viewModel: HomeViewModel by viewModels { HomeViewModel.factory(application) }
 
@@ -29,14 +29,15 @@ class MainActivity : ComponentActivity() {
             val themeId by viewModel.themeId.collectAsState(initial = "ios_dark")
             val wallpaperId by viewModel.wallpaperId.collectAsState(initial = "ios_dark")
             JarvisTheme(themeById(themeId)) {
-                if (viewModel.splashDone) {
+                val splashDone by viewModel.splashDone.collectAsState()
+                if (splashDone) {
                     HomeScreen(
                         modifier = Modifier.fillMaxSize(),
                         viewModel = viewModel,
                         wallpaperId = wallpaperId
                     )
                 } else {
-                    SplashScreen(onDone = { viewModel.splashDone = true })
+                    SplashScreen(onDone = { viewModel.completeSplash() })
                 }
             }
         }

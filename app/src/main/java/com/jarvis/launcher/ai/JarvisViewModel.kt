@@ -35,6 +35,19 @@ class JarvisViewModel(application: Application) : AndroidViewModel(application) 
 
     private var recognizer: SpeechRecognizer? = null
 
+    init {
+        viewModelScope.launch {
+            val history = withContext(Dispatchers.IO) { kotlinx.coroutines.flow.first(app.settings.chatHistory) }
+            _messages.value = history.map { (role, text) -> ChatMessage(role, text) }
+        }
+    }
+
+    private fun persistHistory() {
+        viewModelScope.launch {
+            app.settings.saveChatHistory(_messages.value.map { it.role to it.text })
+        }
+    }
+
     fun startListening() {
         val context = getApplication<Application>()
         if (!SpeechRecognizer.isRecognitionAvailable(context)) return
@@ -109,6 +122,7 @@ class JarvisViewModel(application: Application) : AndroidViewModel(application) 
             }
 
             _messages.value = _messages.value + ChatMessage("jarvis", reply)
+            persistHistory()
             _state.value = JarvisState.Speaking
             val spoken = AgentExecutor.execute(getApplication(), reply)
             speak(spoken.ifBlank { reply })

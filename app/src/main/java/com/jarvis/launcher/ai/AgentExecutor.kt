@@ -19,7 +19,8 @@ object AgentExecutor {
         val spoken = action.optString("reply", "Done.")
         when (action.optString("action")) {
             "open_app" -> {
-                val repo = InstalledAppsRepository(context)
+                val repo = (context.applicationContext as? com.jarvis.launcher.JarvisApplication)?.appsRepository
+                    ?: InstalledAppsRepository(context)
                 val match = repo.findByName(arg).firstOrNull()
                     ?: repo.apps.value.firstOrNull { it.packageName.contains(arg.lowercase().replace(" ", ""), true) }
                 val target = match?.packageName ?: arg

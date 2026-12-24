@@ -1,6 +1,11 @@
 package com.jarvis.launcher.ui.home
 
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import android.widget.Toast
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
@@ -10,13 +15,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -28,15 +34,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.jarvis.launcher.ai.JarvisViewModel
 import com.jarvis.launcher.data.AppInfo
 import com.jarvis.launcher.data.wallpaperById
+import com.jarvis.launcher.service.NotificationRepository
 import com.jarvis.launcher.ui.jarvis.JarvisSheet
+import com.jarvis.launcher.ui.settings.SettingsActivity
 import kotlinx.coroutines.launch
 import java.security.MessageDigest
 
@@ -57,13 +68,15 @@ fun HomeScreen(
     val columns by viewModel.gridColumns.collectAsState()
     val dockBlur by viewModel.dockBlur.collectAsState()
     val hidden by viewModel.hiddenApps.collectAsState()
+    val badges by NotificationRepository.badges.collectAsState()
 
     var shadeOpen by remember { mutableStateOf(false) }
+    var drawerOpen by remember { mutableStateOf(false) }
     var jarvisOpen by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var showHiddenUnlock by remember { mutableStateOf(false) }
     var hiddenUnlocked by remember { mutableStateOf(false) }
-    var appToHide by remember { mutableStateOf<AppInfo?>(null) }
+    var appToManage by remember { mutableStateOf<AppInfo?>(null) }
 
     val jarvisViewModel: JarvisViewModel = viewModel()
 
@@ -82,7 +95,16 @@ fun HomeScreen(
         (picked + apps.filter { it !in picked }).distinctBy { it.packageName }.take(4)
     }
 
-    Box(modifier = modifier.fillMaxSize().background(wallpaperById(wallpaperId).brush)) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(wallpaperById(wallpaperId).brush)
+            .pointerInput(Unit) {
+                detectVerticalDragGestures { _, drag ->
+                    if (drag < -120 && !drawerOpen && !shadeOpen) drawerOpen = true
+                }
+            }
+    ) {
         Column(modifier = Modifier.fillMaxSize()) {
             Box(
                 modifier = Modifier
@@ -97,7 +119,8 @@ fun HomeScreen(
                 StatusBar()
             }
 
-            // Search pill + hidden-apps lock
+            ClockWidget()
+
             Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp)) {
                 OutlinedTextField(
                     value = query,
@@ -107,20 +130,24 @@ fun HomeScreen(
                     shape = RoundedCornerShape(50.dp),
                     modifier = Modifier.weight(1f)
                 )
+                IconButton(onClick = { drawerOpen = true }) {
+                    Icon(Icons.Filled.Apps, "All apps", tint = Color.White.copy(alpha = 0.85f))
+                }
                 IconButton(onClick = { showHiddenUnlock = true }) {
-                    Icon(Icons.Filled.Lock, "Hidden apps", tint = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f))
+                    Icon(Icons.Filled.Lock, "Hidden apps", tint = Color.White.copy(alpha = 0.85f))
                 }
             }
 
             AppGrid(
                 apps = filtered,
                 columns = columns,
-                rows = 5,
+                rows = 4,
                 iconShape = iconShape,
                 iconScale = iconScale,
                 showLabels = showLabels,
+                badges = badges,
                 modifier = Modifier.weight(1f),
-                onLongPressApp = { app -> appToHide = app },
+                onLongPressApp = { app -> appToManage = app },
                 onLaunch = { app ->
                     val intent = viewModel.appsRepo.launchIntentFor(app.packageName)
                     if (intent != null) context.startActivity(intent)
@@ -143,6 +170,16 @@ fun HomeScreen(
             NotificationShade(onClose = { shadeOpen = false })
         }
 
+        if (drawerOpen) {
+            AppDrawer(
+                apps = visibleApps,
+                onLaunch = { app ->
+                    viewModel.appsRepo.launchIntentFor(app.packageName)?.let { context.startActivity(it) }
+                },
+                onClose = { drawerOpen = false }
+            )
+        }
+
         if (jarvisOpen) {
             ModalBottomSheet(onDismissRequest = { jarvisOpen = false }) {
                 JarvisSheet(viewModel = jarvisViewModel, onDismiss = { jarvisOpen = false })
@@ -150,7 +187,28 @@ fun HomeScreen(
         }
 
         if (showHiddenUnlock) {
+            val activity = context as? FragmentActivity
+            val canBiometric = activity != null && BiometricManager.from(context)
+                .canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL) == BiometricManager.BIOMETRIC_SUCCESS
             HiddenUnlockDialog(
+                showBiometric = canBiometric,
+                onBiometric = {
+                    activity?.let { act ->
+                        val prompt = BiometricPrompt(act, ContextCompat.getMainExecutor(context),
+                            object : BiometricPrompt.AuthenticationCallback() {
+                                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                                    hiddenUnlocked = true
+                                    showHiddenUnlock = false
+                                }
+                            })
+                        prompt.authenticate(
+                            BiometricPrompt.PromptInfo.Builder()
+                                .setTitle("Unlock hidden apps")
+                                .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+                                .build()
+                        )
+                    }
+                },
                 onUnlock = { pin ->
                     scope.launch {
                         val hash = sha256(pin)
@@ -168,22 +226,41 @@ fun HomeScreen(
             )
         }
 
-        appToHide?.let { app ->
+        appToManage?.let { app ->
             AlertDialog(
-                onDismissRequest = { appToHide = null },
-                title = { Text("Hide ${app.label}?") },
-                text = { Text("It will move to the hidden apps section.") },
+                onDismissRequest = { appToManage = null },
+                title = { Text(app.label) },
+                text = { Text("Choose an action for this app.") },
                 confirmButton = {
                     TextButton(onClick = {
                         scope.launch {
                             viewModel.settings.setHiddenApps(hidden + app.packageName)
                             viewModel.refreshApps()
                         }
-                        appToHide = null
+                        appToManage = null
                     }) { Text("Hide") }
                 },
                 dismissButton = {
-                    TextButton(onClick = { appToHide = null }) { Text("Cancel") }
+                    Column {
+                        TextButton(onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${app.packageName}"))
+                                )
+                            }
+                            appToManage = null
+                        }) { Text("App info") }
+                        TextButton(onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_DELETE, Uri.parse("package:${app.packageName}"))
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                )
+                            }
+                            appToManage = null
+                        }) { Text("Uninstall") }
+                        TextButton(onClick = { appToManage = null }) { Text("Cancel") }
+                    }
                 }
             )
         }
@@ -195,18 +272,28 @@ private fun sha256(input: String): String =
         .joinToString("") { "%02x".format(it) }
 
 @Composable
-private fun HiddenUnlockDialog(onUnlock: (String) -> Unit, onDismiss: () -> Unit) {
+private fun HiddenUnlockDialog(
+    showBiometric: Boolean,
+    onBiometric: () -> Unit,
+    onUnlock: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
     var pin by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Unlock hidden apps") },
         text = {
-            OutlinedTextField(
-                value = pin,
-                onValueChange = { pin = it.filter { c -> c.isDigit() }.take(8) },
-                label = { Text("PIN") },
-                singleLine = true
-            )
+            Column {
+                OutlinedTextField(
+                    value = pin,
+                    onValueChange = { pin = it.filter { c -> c.isDigit() }.take(8) },
+                    label = { Text("PIN") },
+                    singleLine = true
+                )
+                if (showBiometric) {
+                    TextButton(onClick = onBiometric) { Text("Use fingerprint / face instead") }
+                }
+            }
         },
         confirmButton = {
             TextButton(onClick = { if (pin.isNotEmpty()) onUnlock(pin) }) { Text("Unlock") }

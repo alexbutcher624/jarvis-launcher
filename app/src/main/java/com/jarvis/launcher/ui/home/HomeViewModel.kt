@@ -16,9 +16,12 @@ import kotlinx.coroutines.launch
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     val settings: SettingsRepository = (application as JarvisApplication).settings
-    val appsRepo = InstalledAppsRepository(application)
+    val appsRepo = (application as JarvisApplication).appsRepository
 
-    var splashDone: Boolean = false
+    private val _splashDone = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val splashDone: StateFlow<Boolean> = _splashDone
+
+    fun completeSplash() { _splashDone.value = true }
 
     val themeId = settings.theme.stateIn(viewModelScope, SharingStarted.Eagerly, "ios_dark")
     val wallpaperId = settings.wallpaper.stateIn(viewModelScope, SharingStarted.Eagerly, "ios_dark")
@@ -33,8 +36,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         viewModelScope.launch {
-            val hidden = settings.hiddenApps.stateIn(viewModelScope).value
-            appsRepo.refresh(hidden)
+            appsRepo.refresh(settings.hiddenApps.stateIn(viewModelScope).value)
         }
         viewModelScope.launch {
             settings.hiddenApps.collect { hidden -> appsRepo.refresh(hidden) }

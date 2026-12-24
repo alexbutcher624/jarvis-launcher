@@ -8,7 +8,10 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,6 +46,7 @@ import com.jarvis.launcher.ai.JarvisState
 import com.jarvis.launcher.ai.JarvisViewModel
 import com.jarvis.launcher.ui.theme.LocalLauncherTheme
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun JarvisSheet(
     viewModel: JarvisViewModel,
@@ -74,6 +78,26 @@ fun JarvisSheet(
             .height(520.dp)
     ) {
         Text("JARVIS", color = theme.accentGlow, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+
+        if (messages.isEmpty() && streaming.isEmpty()) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(vertical = 10.dp)
+            ) {
+                listOf("Open Chrome", "Set an alarm for 7:30", "What time is it?", "Tell me a joke in Hindi", "Turn on Wi-Fi").forEach { suggestion ->
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50.dp))
+                            .background(theme.surfaceTranslucent)
+                            .clickable { viewModel.send(suggestion) }
+                            .padding(horizontal = 14.dp, vertical = 8.dp)
+                    ) {
+                        Text(suggestion, color = theme.textPrimary, fontSize = 13.sp)
+                    }
+                }
+            }
+        }
 
         LazyColumn(modifier = Modifier.weight(1f), state = listState, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(messages) { msg -> MessageBubble(msg, theme)

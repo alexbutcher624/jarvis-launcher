@@ -6,7 +6,8 @@ An original Android launcher inspired by iOS-style design language, with an Iron
 
 ## Features
 
-- **Home launcher** — paged app grid, frosted dock, search, page indicator; set as default launcher from Settings.
+- **Home launcher** — paged app grid, frosted dock, search, page indicator, live clock widget, notification badges on icons, swipe-up/all-apps drawer, live battery in the status bar; set as default launcher from Settings.
+- **App management** — long-press an app for Hide / App info / Uninstall.
 - **Custom system-style UI** — hides the Android status bar and draws its own iOS-style status bar, notification shade with quick toggles, and control-centre-style panel.
 - **Hidden apps** — long-press any app to hide it; unlock with a PIN (SHA-256 stored) via the lock icon next to search. Biometric unlock is available on the lock screen.
 - **Volume HUD** — pressing the hardware volume keys shows an iOS-style overlay panel with sliders for Media, Ringtone, Notifications, Calls, and Alarm (via AccessibilityService + overlay window).

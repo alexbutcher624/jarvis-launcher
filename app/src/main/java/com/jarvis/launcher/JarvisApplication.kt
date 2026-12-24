@@ -12,12 +12,16 @@ class JarvisApplication : Application(), TextToSpeech.OnInitListener {
     lateinit var settings: SettingsRepository
         private set
 
+    lateinit var appsRepository: com.jarvis.launcher.data.InstalledAppsRepository
+        private set
+
     var tts: TextToSpeech? = null
         private set
 
     override fun onCreate() {
         super.onCreate()
         settings = SettingsRepository(this)
+        appsRepository = com.jarvis.launcher.data.InstalledAppsRepository(this)
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
             NotificationChannel("jarvis", "JARVIS", NotificationManager.IMPORTANCE_HIGH)

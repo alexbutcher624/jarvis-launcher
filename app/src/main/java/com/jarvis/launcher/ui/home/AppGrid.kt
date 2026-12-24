@@ -70,7 +70,8 @@ fun AppGrid(
     showLabels: Boolean,
     modifier: Modifier = Modifier,
     onLongPressApp: ((AppInfo) -> Unit)? = null,
-    onLaunch: (AppInfo) -> Unit
+    onLaunch: (AppInfo) -> Unit,
+    badges: Map<String, Int> = emptyMap()
 ) {
     val theme = LocalLauncherTheme.current
     val perPage = columns * rows
@@ -100,18 +101,36 @@ fun AppGrid(
                             )
                     ) {
                         val iconSize = (52 * iconScale).dp
-                        Box(
-                            modifier = Modifier
-                                .size(iconSize)
-                                .clip(appIconShape(iconShape))
-                                .background(theme.surfaceTranslucent),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Image(
-                                bitmap = remember(app.packageName) { app.icon.toBitmapCompat().asImageBitmap() },
-                                contentDescription = app.label,
-                                modifier = Modifier.size(iconSize * 0.82f)
-                            )
+                        Box {
+                            Box(
+                                modifier = Modifier
+                                    .size(iconSize)
+                                    .clip(appIconShape(iconShape))
+                                    .background(theme.surfaceTranslucent),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Image(
+                                    bitmap = remember(app.packageName) { app.icon.toBitmapCompat().asImageBitmap() },
+                                    contentDescription = app.label,
+                                    modifier = Modifier.size(iconSize * 0.82f)
+                                )
+                            }
+                            val count = badges[app.packageName] ?: 0
+                            if (count > 0) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .size(18.dp)
+                                        .clip(CircleShape)
+                                        .background(Color(0xFFFF453A)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = if (count > 9) "9+" else count.toString(),
+                                        color = Color.White, fontSize = 10.sp
+                                    )
+                                }
+                            }
                         }
                         if (showLabels) {
                             Text(
