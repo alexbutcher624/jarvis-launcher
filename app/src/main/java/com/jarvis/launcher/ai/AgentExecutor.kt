@@ -69,6 +69,19 @@ object AgentExecutor {
                 val nm = context.getSystemService(android.app.NotificationManager::class.java)
                 nm.setInterruptionFilter(android.app.NotificationManager.INTERRUPTION_FILTER_ALL)
             }
+            "tap_text" -> {
+                com.jarvis.launcher.service.JarvisAccessibilityService.executeActionJson("{\"action\":\"tap_text\",\"arg\":\"$arg\"}")
+            }
+            "swipe_down" -> {
+                com.jarvis.launcher.service.JarvisAccessibilityService.executeActionJson("{\"action\":\"swipe_down\"}")
+            }
+            "go_home" -> {
+                runCatching {
+                    context.startActivity(
+                        Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                }
+            }
             "volume" -> runCatching {
                 val am = context.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
                 val level = arg.toIntOrNull() ?: 50

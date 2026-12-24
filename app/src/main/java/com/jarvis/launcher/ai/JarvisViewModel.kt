@@ -127,6 +127,7 @@ class JarvisViewModel(application: Application) : AndroidViewModel(application) 
             persistHistory()
             _state.value = JarvisState.Speaking
             val spoken = AgentExecutor.execute(getApplication(), reply)
+            app.settings.setLastJarvisReply(spoken.ifBlank { reply })
             speak(spoken.ifBlank { reply })
             _state.value = JarvisState.Idle
         }

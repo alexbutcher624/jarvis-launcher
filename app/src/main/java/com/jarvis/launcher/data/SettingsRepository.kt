@@ -74,6 +74,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setAutoTheme(v: Boolean) = store.edit { it[AUTO_THEME] = v }
 
+    private val LAST_JARVIS = stringPreferencesKey("last_jarvis_reply")
+    val lastJarvisReply: Flow<String> = store.data.map { it[LAST_JARVIS] ?: "" }
+    suspend fun setLastJarvisReply(v: String) = store.edit { it[LAST_JARVIS] = v.take(140) }
+
     val routines: Flow<List<Pair<String, String>>> = store.data.map { prefs ->
         (prefs[ROUTINES] ?: emptySet()).mapNotNull { entry ->
             val parts = entry.split("|", limit = 2)

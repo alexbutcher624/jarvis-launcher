@@ -88,6 +88,8 @@ fun HomeScreen(
     val unlockedSession = remember { mutableSetOf<String>() }
 
     val jarvisViewModel: JarvisViewModel = viewModel()
+    val jarvisState by jarvisViewModel.state.collectAsState()
+    val lastJarvis by viewModel.settings.lastJarvisReply.collectAsState(initial = "")
 
     val visibleApps = apps.filter { !it.isHidden || (it.packageName in hidden && hiddenUnlocked) }
     val filtered = if (query.isBlank()) visibleApps else visibleApps.filter {
@@ -166,6 +168,15 @@ fun HomeScreen(
             ) {
                 ClockWidget(modifier = Modifier.weight(1f))
                 BatteryRingWidget(modifier = Modifier.padding(end = 24.dp))
+            }
+            if (lastJarvis.isNotBlank()) {
+                Text(
+                    "JARVIS: $lastJarvis",
+                    color = Color.White.copy(alpha = 0.75f),
+                    fontSize = 12.sp,
+                    maxLines = 2,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 2.dp)
+                )
             }
 
             Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp)) {

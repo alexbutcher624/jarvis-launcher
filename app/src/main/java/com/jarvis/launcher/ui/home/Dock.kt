@@ -31,6 +31,7 @@ fun Dock(
     dockBlur: Boolean,
     iconScale: Float,
     tintIcons: Boolean = false,
+    reactorGlow: Float = 1f,
     modifier: Modifier = Modifier
 ) {
     val theme = LocalLauncherTheme.current
@@ -60,7 +61,7 @@ fun Dock(
                     .clickable(onClick = onJarvisTap),
                 contentAlignment = Alignment.Center
             ) {
-                ArcReactor(size = 62.dp)
+                ArcReactor(size = 62.dp, glowAlpha = reactorGlow)
             }
             dockApps.drop(2).take(2).forEach { app ->
                 DockIcon(app, iconScale, tintIcons, onClick = { onLaunch(app) })
