@@ -38,7 +38,12 @@ class LockScreenActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { LockScreen(onUnlock = { finish() }) }
+        setContent {
+        LockScreen(
+            onUnlock = { finish() },
+            notificationCount = com.jarvis.launcher.service.NotificationRepository.notifications.value.size
+        )
+    }
     }
 
     override fun onResume() {

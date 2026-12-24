@@ -20,6 +20,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     val showLabels = settings.showLabels.stateIn(viewModelScope, SharingStarted.Eagerly, true)
     val gridColumns = settings.gridColumns.stateIn(viewModelScope, SharingStarted.Eagerly, 4)
     val dockBlur = settings.dockBlur.stateIn(viewModelScope, SharingStarted.Eagerly, true)
+    val hideDock = settings.hideDock.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val hiddenApps = settings.hiddenApps.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
     val lockedApps = settings.lockedApps.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
     val dockApps = settings.dockApps.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())

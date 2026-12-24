@@ -167,6 +167,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                     viewModel.update { setGridColumns(it.toInt()) }
                 }
                 SwitchRow("Frosted dock", dockBlur) { viewModel.update { setDockBlur(it) } }
+                SwitchRow("Hide dock", hideDock) { viewModel.update { setHideDock(it) } }
                 AccentColorPicker(accent) { viewModel.update { setAccent(it) } }
                 DockPicker(dockApps) { viewModel.update { setDockApps(it) } }
             }

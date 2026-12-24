@@ -37,6 +37,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     val accent = settings.accent.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val recentPackages = settings.recentPackages.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val autoTheme = settings.autoTheme.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    val hideDock = settings.hideDock.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     val effectiveThemeId: StateFlow<String> = kotlinx.coroutines.flow.combine(themeId, autoTheme) { id, auto ->
         if (!auto) id

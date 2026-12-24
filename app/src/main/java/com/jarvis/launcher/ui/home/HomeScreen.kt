@@ -131,7 +131,9 @@ fun HomeScreen(
             .background(wallpaperById(wallpaperId).brush)
             .pointerInput(Unit) {
                 detectVerticalDragGestures { _, drag ->
-                    if (drag < -120 && !drawerOpen && !shadeOpen) drawerOpen = true
+                    if (drag > 80 && !shadeOpen) shadeOpen = true
+                    else if (drag < -120 && !drawerOpen && !shadeOpen) drawerOpen = true
+                    else if (drag < -80 && shadeOpen) shadeOpen = false
                 }
             }
     ) {

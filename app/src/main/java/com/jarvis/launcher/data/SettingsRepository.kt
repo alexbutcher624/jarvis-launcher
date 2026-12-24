@@ -50,7 +50,11 @@ class SettingsRepository(private val context: Context) {
         val ROUTINES = stringSetPreferencesKey("routines")
         val RECENT = stringSetPreferencesKey("recent_packages")
         val AUTO_THEME = booleanPreferencesKey("auto_theme")
+        val HIDE_DOCK = booleanPreferencesKey("hide_dock")
     }
+
+    val hideDock: Flow<Boolean> = store.data.map { it[HIDE_DOCK] ?: false }
+    suspend fun setHideDock(v: Boolean) = store.edit { it[HIDE_DOCK] = v }
 
     private val RECENT_JSON = stringPreferencesKey("recent_json")
 
