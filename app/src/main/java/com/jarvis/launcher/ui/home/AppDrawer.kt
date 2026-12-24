@@ -2,7 +2,8 @@ package com.jarvis.launcher.ui.home
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,11 +31,13 @@ import androidx.compose.ui.unit.sp
 import com.jarvis.launcher.data.AppInfo
 import com.jarvis.launcher.ui.theme.LocalLauncherTheme
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun AppDrawer(
     apps: List<AppInfo>,
     onLaunch: (AppInfo) -> Unit,
     onClose: () -> Unit,
+    onLongPressApp: ((AppInfo) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val theme = LocalLauncherTheme.current
@@ -66,7 +69,10 @@ fun AppDrawer(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { onLaunch(app); onClose() }
+                        .combinedClickable(
+                            onClick = { onLaunch(app); onClose() },
+                            onLongClick = { onLongPressApp?.invoke(app) }
+                        )
                         .padding(vertical = 8.dp, horizontal = 6.dp)
                 ) {
                     Box(

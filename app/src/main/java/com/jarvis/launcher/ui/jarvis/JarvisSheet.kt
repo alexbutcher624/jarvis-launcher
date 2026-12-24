@@ -78,6 +78,7 @@ fun JarvisSheet(
             .height(520.dp)
     ) {
         Text("JARVIS", color = theme.accentGlow, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(greeting(), color = theme.textSecondary, fontSize = 12.sp)
 
         if (messages.isEmpty() && streaming.isEmpty()) {
             FlowRow(
@@ -136,6 +137,17 @@ fun JarvisSheet(
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             ListeningGlow(state)
         }
+    }
+}
+
+@Composable
+private fun greeting(): String {
+    val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+    return when (hour) {
+        in 5..11 -> "Good morning, sir."
+        in 12..16 -> "Good afternoon, sir."
+        in 17..21 -> "Good evening, sir."
+        else -> "Working late, sir?"
     }
 }
 

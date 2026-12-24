@@ -472,6 +472,26 @@ private fun DockPicker(selected: Set<String>, onChange: (Set<String>) -> Unit) {
 }
 
 @Composable
+private fun RoutineDialog(onSave: (String, String) -> Unit, onDismiss: () -> Unit) {
+    var name by remember { mutableStateOf("") }
+    var command by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("New routine") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Name (e.g. Good morning)") }, singleLine = true)
+                OutlinedTextField(value = command, onValueChange = { command = it }, label = { Text("JARVIS command") }, singleLine = true)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { if (name.isNotBlank() && command.isNotBlank()) onSave(name.trim(), command.trim()) }) { Text("Save") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+    )
+}
+
+@Composable
 private fun PinDialog(onSave: (String) -> Unit, onDismiss: () -> Unit) {
     var pin by remember { mutableStateOf("") }
     AlertDialog(

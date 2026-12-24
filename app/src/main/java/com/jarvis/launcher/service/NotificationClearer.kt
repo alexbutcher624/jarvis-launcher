@@ -12,4 +12,8 @@ object NotificationClearer {
     fun clearAll(context: Context) {
         runCatching { listener?.clearAll() }
     }
+
+    fun dismiss(context: Context, key: String) {
+        runCatching { listener?.cancelNotification(key) }
+    }
 }

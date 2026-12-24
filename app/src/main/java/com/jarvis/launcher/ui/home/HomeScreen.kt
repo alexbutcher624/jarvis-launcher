@@ -148,7 +148,18 @@ fun HomeScreen(
                     },
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
             ) {
-                ClockWidget(modifier = Modifier.weight(1f))
+                val roleManager = androidx.compose.ui.platform.LocalContext.current.getSystemService(android.app.role.RoleManager::class.java)
+            val isDefaultHome = roleManager?.isRoleHeld(android.app.role.RoleManager.ROLE_HOME) == true
+            if (!isDefaultHome) {
+                androidx.compose.material3.TextButton(
+                    onClick = { runCatching { context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS)) } },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)
+                ) {
+                    Text("Set Jarvis Launcher as your default home app", fontSize = 13.sp)
+                }
+            }
+
+            ClockWidget(modifier = Modifier.weight(1f))
                 BatteryRingWidget(modifier = Modifier.padding(end = 24.dp))
             }
 
@@ -215,7 +226,8 @@ fun HomeScreen(
             AppDrawer(
                 apps = visibleApps,
                 onLaunch = { app -> launchApp(app) },
-                onClose = { drawerOpen = false }
+                onClose = { drawerOpen = false },
+                onLongPressApp = { app -> appToManage = app }
             )
         }
 
