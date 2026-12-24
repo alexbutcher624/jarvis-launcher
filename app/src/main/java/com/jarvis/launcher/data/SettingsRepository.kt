@@ -43,7 +43,21 @@ class SettingsRepository(private val context: Context) {
         val SECONDARY_PROVIDER = stringPreferencesKey("secondary_provider")
         val API_KEYS = stringPreferencesKey("api_keys_json")
         val CHAT_HISTORY = stringPreferencesKey("chat_history_json")
+        val LOCKED_APPS = stringSetPreferencesKey("locked_apps")
+        val DOCK_APPS = stringSetPreferencesKey("dock_apps")
+        val ICON_TINT = booleanPreferencesKey("icon_tint")
+        val ACCENT = stringPreferencesKey("accent_hex")
     }
+
+    val lockedApps: Flow<Set<String>> = store.data.map { it[LOCKED_APPS] ?: emptySet() }
+    val dockApps: Flow<Set<String>> = store.data.map { it[DOCK_APPS] ?: emptySet() }
+    val iconTint: Flow<Boolean> = store.data.map { it[ICON_TINT] ?: false }
+    val accent: Flow<String?> = store.data.map { it[ACCENT] }
+
+    suspend fun setLockedApps(v: Set<String>) = store.edit { it[LOCKED_APPS] = v }
+    suspend fun setDockApps(v: Set<String>) = store.edit { it[DOCK_APPS] = v }
+    suspend fun setIconTint(v: Boolean) = store.edit { it[ICON_TINT] = v }
+    suspend fun setAccent(v: String?) = store.edit { if (v == null) it.remove(ACCENT) else it[ACCENT] = v }
 
     val chatHistory: Flow<List<Pair<String, String>>> = store.data.map { prefs ->
         runCatching {

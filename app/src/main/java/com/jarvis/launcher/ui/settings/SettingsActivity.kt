@@ -21,8 +21,11 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -91,6 +94,10 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
     val gridColumns by viewModel.gridColumns.collectAsState()
     val dockBlur by viewModel.dockBlur.collectAsState()
     val hiddenApps by viewModel.hiddenApps.collectAsState()
+    val lockedApps by viewModel.lockedApps.collectAsState()
+    val dockApps by viewModel.dockApps.collectAsState()
+    val iconTint by viewModel.iconTint.collectAsState()
+    val accent by viewModel.accent.collectAsState()
     val hiddenEnabled by viewModel.hiddenEnabled.collectAsState()
     val lockscreen by viewModel.lockscreen.collectAsState()
     val volumeHud by viewModel.volumeHud.collectAsState()
@@ -152,10 +159,36 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                 }
                 SliderRow("Icon size", iconScale, 0.8f..1.3f) { viewModel.update { setIconScale(it) } }
                 SwitchRow("Show app labels", showLabels) { viewModel.update { setShowLabels(it) } }
+                SwitchRow("Tint icons with accent", iconTint) { viewModel.update { setIconTint(it) } }
                 SliderRow("Grid columns", gridColumns.toFloat(), 3f..6f, steps = 2) {
                     viewModel.update { setGridColumns(it.toInt()) }
                 }
                 SwitchRow("Frosted dock", dockBlur) { viewModel.update { setDockBlur(it) } }
+                AccentColorPicker(accent) { viewModel.update { setAccent(it) } }
+                DockPicker(dockApps) { viewModel.update { setDockApps(it) } }
+            }
+
+            Section("App lock") {
+                Text("Locked apps ask for your PIN (or biometrics) before opening.", fontSize = 13.sp, color = Color.Gray)
+                val appsRepo = (LocalContext.current.applicationContext as com.jarvis.launcher.JarvisApplication).appsRepository
+                val allApps by appsRepo.apps.collectAsState()
+                LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 260.dp)) {
+                    items(allApps.sortedBy { it.label.lowercase() }, key = { it.packageName }) { app ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(app.label, fontSize = 14.sp)
+                            Switch(
+                                checked = app.packageName in lockedApps,
+                                onCheckedChange = { on ->
+                                    viewModel.update { setLockedApps(if (on) lockedApps + app.packageName else lockedApps - app.packageName) }
+                                }
+                            )
+                        }
+                    }
+                }
             }
 
             Section("Hidden apps") {
@@ -321,6 +354,92 @@ private fun PickerRow(label: String, value: String, options: List<Pair<String, S
 @Composable
 private fun PermissionButton(label: String, onClick: () -> Unit) {
     TextButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) { Text(label) }
+}
+
+@Composable
+private fun AccentColorPicker(current: String?, onSelect: (String?) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    val swatches = listOf(
+        null to "Theme default",
+        "#FF35D6FF" to "Arc Cyan", "#FF5E5CE6" to "Indigo", "#FFFF9F0A" to "Amber",
+        "#FF30D158" to "Green", "#FFFF453A" to "Red", "#FFC084FC" to "Purple", "#FFFFFFFF" to "White"
+    )
+    Column {
+        Text("Accent colour", fontSize = 14.sp)
+        Box {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Color.White.copy(alpha = 0.08f))
+                    .clickable { expanded = true }
+                    .padding(12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(20.dp)
+                            .clip(CircleShape)
+                            .background(runCatching { Color(android.graphics.Color.parseColor(current ?: "#FF35D6FF")) }.getOrElse { Color(0xFF35D6FF) })
+                    )
+                    Text((swatches.firstOrNull { it.first == current }?.second ?: "Custom"), fontSize = 14.sp, modifier = Modifier.padding(start = 10.dp))
+                }
+                Text("▾", color = Color.Gray)
+            }
+            androidx.compose.material3.DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                swatches.forEach { (hex, name) ->
+                    androidx.compose.material3.DropdownMenuItem(
+                        text = { Text(name) },
+                        onClick = { onSelect(hex); expanded = false },
+                        leadingIcon = if (hex == current) { { Icon(Icons.Filled.Check, null, modifier = Modifier.size(16.dp)) } } else null
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DockPicker(selected: Set<String>, onChange: (Set<String>) -> Unit) {
+    val context = LocalContext.current
+    val appsRepo = (context.applicationContext as com.jarvis.launcher.JarvisApplication).appsRepository
+    val allApps by appsRepo.apps.collectAsState()
+    var expanded by remember { mutableStateOf(false) }
+    Column {
+        Text("Dock apps (up to 4)", fontSize = 14.sp)
+        TextButton(onClick = { expanded = true }) {
+            Text(if (selected.isEmpty()) "Auto (default apps)" else "${selected.size} selected")
+        }
+    }
+    if (expanded) {
+        AlertDialog(
+            onDismissRequest = { expanded = false },
+            title = { Text("Choose dock apps") },
+            text = {
+                LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp)) {
+                    items(allApps.sortedBy { it.label.lowercase() }, key = { it.packageName }) { app ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(app.label, fontSize = 14.sp)
+                            Switch(
+                                checked = app.packageName in selected,
+                                onCheckedChange = { on ->
+                                    val next = if (on) selected + app.packageName else selected - app.packageName
+                                    onChange(next.take(4).toSet())
+                                }
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { expanded = false }) { Text("Done") } }
+        )
+    }
 }
 
 @Composable

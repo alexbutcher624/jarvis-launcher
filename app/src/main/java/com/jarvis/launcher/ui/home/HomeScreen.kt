@@ -68,6 +68,9 @@ fun HomeScreen(
     val columns by viewModel.gridColumns.collectAsState()
     val dockBlur by viewModel.dockBlur.collectAsState()
     val hidden by viewModel.hiddenApps.collectAsState()
+    val locked by viewModel.lockedApps.collectAsState()
+    val dockSetting by viewModel.dockAppsSetting.collectAsState()
+    val iconTint by viewModel.iconTint.collectAsState()
     val badges by NotificationRepository.badges.collectAsState()
 
     var shadeOpen by remember { mutableStateOf(false) }
@@ -77,6 +80,8 @@ fun HomeScreen(
     var showHiddenUnlock by remember { mutableStateOf(false) }
     var hiddenUnlocked by remember { mutableStateOf(false) }
     var appToManage by remember { mutableStateOf<AppInfo?>(null) }
+    var pendingLaunch by remember { mutableStateOf<AppInfo?>(null) }
+    val unlockedSession = remember { mutableSetOf<String>() }
 
     val jarvisViewModel: JarvisViewModel = viewModel()
 
@@ -85,14 +90,29 @@ fun HomeScreen(
         it.label.lowercase().contains(query.lowercase())
     }
 
-    val dockApps = remember(apps) {
-        val preferred = listOf(
-            "com.android.dialer", "com.google.android.dialer", "com.android.messaging",
-            "com.google.android.apps.messaging", "com.android.chrome", "org.mozilla.firefox",
-            "com.google.android.apps.camera", "com.spotify.music", "com.google.android.youtube"
-        )
-        val picked = preferred.mapNotNull { p -> apps.firstOrNull { it.packageName == p } }
-        (picked + apps.filter { it !in picked }).distinctBy { it.packageName }.take(4)
+    val dockApps = remember(apps, dockSetting) {
+        if (dockSetting.isNotEmpty()) {
+            apps.filter { it.packageName in dockSetting }.take(4)
+        } else {
+            val preferred = listOf(
+                "com.android.dialer", "com.google.android.dialer", "com.android.messaging",
+                "com.google.android.apps.messaging", "com.android.chrome", "org.mozilla.firefox",
+                "com.google.android.apps.camera", "com.spotify.music", "com.google.android.youtube"
+            )
+            val picked = preferred.mapNotNull { p -> apps.firstOrNull { it.packageName == p } }
+            (picked + apps.filter { it !in picked }).distinctBy { it.packageName }.take(4)
+        }
+    }
+
+    fun launchApp(app: AppInfo) {
+        if (app.packageName in locked && app.packageName !in unlockedSession) {
+            pendingLaunch = app
+            showHiddenUnlock = true
+            return
+        }
+        val intent = viewModel.appsRepo.launchIntentFor(app.packageName)
+        if (intent != null) context.startActivity(intent)
+        else Toast.makeText(context, "Cannot open ${app.label}", Toast.LENGTH_SHORT).show()
     }
 
     Box(
@@ -119,7 +139,10 @@ fun HomeScreen(
                 StatusBar()
             }
 
-            ClockWidget()
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                ClockWidget(modifier = Modifier.weight(1f))
+                BatteryRingWidget(modifier = Modifier.padding(end = 24.dp))
+            }
 
             Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp)) {
                 OutlinedTextField(
@@ -146,23 +169,19 @@ fun HomeScreen(
                 iconScale = iconScale,
                 showLabels = showLabels,
                 badges = badges,
+                tintIcons = iconTint,
                 modifier = Modifier.weight(1f),
                 onLongPressApp = { app -> appToManage = app },
-                onLaunch = { app ->
-                    val intent = viewModel.appsRepo.launchIntentFor(app.packageName)
-                    if (intent != null) context.startActivity(intent)
-                    else Toast.makeText(context, "Cannot open ${app.label}", Toast.LENGTH_SHORT).show()
-                }
+                onLaunch = { app -> launchApp(app) }
             )
 
             Dock(
                 dockApps = dockApps,
-                onLaunch = { app ->
-                    viewModel.appsRepo.launchIntentFor(app.packageName)?.let { context.startActivity(it) }
-                },
+                onLaunch = { app -> launchApp(app) },
                 onJarvisTap = { jarvisOpen = true },
                 dockBlur = dockBlur,
-                iconScale = iconScale
+                iconScale = iconScale,
+                tintIcons = iconTint
             )
         }
 
@@ -173,9 +192,7 @@ fun HomeScreen(
         if (drawerOpen) {
             AppDrawer(
                 apps = visibleApps,
-                onLaunch = { app ->
-                    viewModel.appsRepo.launchIntentFor(app.packageName)?.let { context.startActivity(it) }
-                },
+                onLaunch = { app -> launchApp(app) },
                 onClose = { drawerOpen = false }
             )
         }
@@ -198,6 +215,11 @@ fun HomeScreen(
                             object : BiometricPrompt.AuthenticationCallback() {
                                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                                     hiddenUnlocked = true
+                                    pendingLaunch?.let {
+                                        unlockedSession.add(it.packageName)
+                                        launchApp(it)
+                                        pendingLaunch = null
+                                    }
                                     showHiddenUnlock = false
                                 }
                             })
@@ -215,8 +237,13 @@ fun HomeScreen(
                         val stored = viewModel.settings.getHiddenPinHash()
                         if (stored.isEmpty() || stored == hash) {
                             hiddenUnlocked = true
+                            pendingLaunch?.let {
+                                unlockedSession.add(it.packageName)
+                                launchApp(it)
+                                pendingLaunch = null
+                            }
                             showHiddenUnlock = false
-                            Toast.makeText(context, "Hidden apps unlocked", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Unlocked", Toast.LENGTH_SHORT).show()
                         } else {
                             Toast.makeText(context, "Wrong PIN", Toast.LENGTH_SHORT).show()
                         }

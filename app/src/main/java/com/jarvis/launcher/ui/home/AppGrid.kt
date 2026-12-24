@@ -71,7 +71,8 @@ fun AppGrid(
     modifier: Modifier = Modifier,
     onLongPressApp: ((AppInfo) -> Unit)? = null,
     onLaunch: (AppInfo) -> Unit,
-    badges: Map<String, Int> = emptyMap()
+    badges: Map<String, Int> = emptyMap(),
+    tintIcons: Boolean = false
 ) {
     val theme = LocalLauncherTheme.current
     val perPage = columns * rows
@@ -112,6 +113,7 @@ fun AppGrid(
                                 Image(
                                     bitmap = remember(app.packageName) { app.icon.toBitmapCompat().asImageBitmap() },
                                     contentDescription = app.label,
+                                    colorFilter = if (tintIcons) androidx.compose.ui.graphics.ColorFilter.tint(theme.primary, androidx.compose.ui.graphics.BlendMode.SrcIn) else null,
                                     modifier = Modifier.size(iconSize * 0.82f)
                                 )
                             }

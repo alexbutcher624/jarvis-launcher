@@ -15,7 +15,9 @@ An original Android launcher inspired by iOS-style design language, with an Iron
 - **Multi-provider LLM** — add API keys for OpenAI, OpenRouter, Groq, Mistral, Anthropic, and Google Gemini; choose a primary and a fallback provider. Streaming with automatic failover.
 - **Agentic actions** — JARVIS can open apps, dial numbers, send SMS, set alarms, open URLs/settings, toggle Wi-Fi/Bluetooth/DND, and adjust volume; on-screen taps are performed through the AccessibilityService (Skydive-style).
 - **Lock screen** — optional iOS-inspired lock screen with large clock, fingerprint/face unlock (BiometricPrompt) and preview from Settings.
-- **Customisation** — 12 themes, 12 procedural gradient wallpapers (iOS-dark default), icon shapes (squircle/rounded/circle), icon size, labels, grid columns, dock blur.
+- **Customisation** — 12 themes, custom accent colour, 12 procedural gradient wallpapers (iOS-dark default), icon shapes (squircle/rounded/circle), icon tinting, icon size, labels, grid columns, dock blur, custom dock apps (up to 4).
+- **App lock** — lock any app behind the PIN/biometrics before it opens.
+- **Widgets** — live clock widget and battery-ring widget on the home screen.
 - Splash screen and About credit: **Developer Gautam Jangid**. Distinctive arc-reactor adaptive app icon.
 
 ## Build the APK

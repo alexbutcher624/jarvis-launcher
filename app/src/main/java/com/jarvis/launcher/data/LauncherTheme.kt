@@ -43,4 +43,9 @@ val LauncherThemes = listOf(
         Color(0xFF93C5FD), Color(0xFF0B1220), Color(0xFFEAF2FF), Color(0xFF8CA3C3), Color(0x6616233B), Color(0xFF93C5FD))
 )
 
-fun themeById(id: String): LauncherTheme = LauncherThemes.firstOrNull { it.id == id } ?: LauncherThemes[0]
+fun themeById(id: String, accentHex: String? = null): LauncherTheme {
+    val base = LauncherThemes.firstOrNull { it.id == id } ?: LauncherThemes[0]
+    if (accentHex.isNullOrBlank()) return base
+    val accent = runCatching { Color(android.graphics.Color.parseColor(accentHex)) }.getOrNull() ?: return base
+    return base.copy(primary = accent, accentGlow = accent)
+}

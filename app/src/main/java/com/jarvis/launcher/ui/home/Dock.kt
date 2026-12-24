@@ -30,6 +30,7 @@ fun Dock(
     onJarvisTap: () -> Unit,
     dockBlur: Boolean,
     iconScale: Float,
+    tintIcons: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val theme = LocalLauncherTheme.current
@@ -51,7 +52,7 @@ fun Dock(
             verticalAlignment = Alignment.CenterVertically
         ) {
             dockApps.take(2).forEach { app ->
-                DockIcon(app, iconScale, onClick = { onLaunch(app) })
+                DockIcon(app, iconScale, tintIcons, onClick = { onLaunch(app) })
             }
             Box(
                 modifier = Modifier
@@ -62,14 +63,14 @@ fun Dock(
                 ArcReactor(size = 62.dp)
             }
             dockApps.drop(2).take(2).forEach { app ->
-                DockIcon(app, iconScale, onClick = { onLaunch(app) })
+                DockIcon(app, iconScale, tintIcons, onClick = { onLaunch(app) })
             }
         }
     }
 }
 
 @Composable
-private fun DockIcon(app: AppInfo, iconScale: Float, onClick: () -> Unit) {
+private fun DockIcon(app: AppInfo, iconScale: Float, tintIcons: Boolean, onClick: () -> Unit) {
     val theme = LocalLauncherTheme.current
     val iconSize = (52 * iconScale).dp
     Box(
@@ -83,6 +84,7 @@ private fun DockIcon(app: AppInfo, iconScale: Float, onClick: () -> Unit) {
         Image(
             bitmap = remember(app.packageName) { app.icon.toBitmapCompat().asImageBitmap() },
             contentDescription = app.label,
+            colorFilter = if (tintIcons) androidx.compose.ui.graphics.ColorFilter.tint(theme.primary, androidx.compose.ui.graphics.BlendMode.SrcIn) else null,
             modifier = Modifier.size(iconSize * 0.82f)
         )
     }

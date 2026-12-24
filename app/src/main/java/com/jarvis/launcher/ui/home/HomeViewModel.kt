@@ -31,6 +31,10 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     val gridColumns = settings.gridColumns.stateIn(viewModelScope, SharingStarted.Eagerly, 4)
     val dockBlur = settings.dockBlur.stateIn(viewModelScope, SharingStarted.Eagerly, true)
     val hiddenApps = settings.hiddenApps.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+    val lockedApps = settings.lockedApps.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+    val dockAppsSetting = settings.dockApps.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+    val iconTint = settings.iconTint.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    val accent = settings.accent.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val apps: StateFlow<List<com.jarvis.launcher.data.AppInfo>> =
         appsRepo.apps.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 

@@ -28,7 +28,8 @@ class MainActivity : FragmentActivity() {
         setContent {
             val themeId by viewModel.themeId.collectAsState(initial = "ios_dark")
             val wallpaperId by viewModel.wallpaperId.collectAsState(initial = "ios_dark")
-            JarvisTheme(themeById(themeId)) {
+            val accent by viewModel.accent.collectAsState(initial = null)
+            JarvisTheme(themeById(themeId, accent)) {
                 val splashDone by viewModel.splashDone.collectAsState()
                 if (splashDone) {
                     HomeScreen(
