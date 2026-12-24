@@ -94,6 +94,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
     val gridColumns by viewModel.gridColumns.collectAsState()
     val dockBlur by viewModel.dockBlur.collectAsState()
     val hideDock by viewModel.hideDock.collectAsState()
+    val clock24h by viewModel.clock24h.collectAsState()
     val hiddenApps by viewModel.hiddenApps.collectAsState()
     val lockedApps by viewModel.lockedApps.collectAsState()
     val dockApps by viewModel.dockApps.collectAsState()
@@ -169,6 +170,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                 }
                 SwitchRow("Frosted dock", dockBlur) { viewModel.update { setDockBlur(it) } }
                 SwitchRow("Hide dock", hideDock) { viewModel.update { setHideDock(it) } }
+                SwitchRow("24-hour clock", clock24h) { viewModel.update { setClock24h(it) } }
                 AccentColorPicker(accent) { viewModel.update { setAccent(it) } }
                 DockPicker(dockApps) { viewModel.update { setDockApps(it) } }
             }
@@ -239,6 +241,14 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                         onValueChange = { viewModel.update { setApiKey(spec.id, it.trim()) } },
                         label = { Text(spec.name) },
                         placeholder = { Text("sk-…") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                    )
+                    OutlinedTextField(
+                        value = apiKeys["model:${spec.id}"] ?: "",
+                        onValueChange = { viewModel.update { setModelOverride(spec.id, it.trim()) } },
+                        label = { Text("${spec.name} model override") },
+                        placeholder = { Text(spec.defaultModel) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
                     )
