@@ -85,6 +85,7 @@ fun HomeScreen(
     var hiddenUnlocked by remember { mutableStateOf(false) }
     var appToManage by remember { mutableStateOf<AppInfo?>(null) }
     var pendingLaunch by remember { mutableStateOf<AppInfo?>(null) }
+    var showReactorMenu by remember { mutableStateOf(false) }
     val unlockedSession = remember { mutableSetOf<String>() }
 
     val jarvisViewModel: JarvisViewModel = viewModel()
@@ -119,6 +120,7 @@ fun HomeScreen(
         val intent = viewModel.appsRepo.launchIntentFor(app.packageName)
         if (intent != null) {
             scope.launch { viewModel.settings.addRecent(app.packageName) }
+            androidx.compose.ui.platform.LocalView.current.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
             context.startActivity(intent)
         } else Toast.makeText(context, "Cannot open ${app.label}", Toast.LENGTH_SHORT).show()
     }
@@ -256,9 +258,11 @@ fun HomeScreen(
                 dockApps = dockApps,
                 onLaunch = { app -> launchApp(app) },
                 onJarvisTap = { jarvisOpen = true },
+                onJarvisLongPress = { showReactorMenu = true },
                 dockBlur = dockBlur,
                 iconScale = iconScale,
-                tintIcons = iconTint
+                tintIcons = iconTint,
+                reactorGlow = if (jarvisState == com.jarvis.launcher.ai.JarvisState.Idle) 0.8f else 1f
             )
         }
 
@@ -328,6 +332,46 @@ fun HomeScreen(
                     }
                 },
                 onDismiss = { showHiddenUnlock = false }
+            )
+        }
+
+        if (showReactorMenu) {
+            val torchOn = remember { mutableStateOf(false) }
+            AlertDialog(
+                onDismissRequest = { showReactorMenu = false },
+                title = { Text("JARVIS quick actions") },
+                text = {
+                    Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
+                        TextButton(onClick = {
+                            runCatching {
+                                val cm = context.getSystemService(android.hardware.camera2.CameraManager::class.java)
+                                val camId = cm.cameraIdList.firstOrNull()
+                                if (camId != null) {
+                                    torchOn.value = !torchOn.value
+                                    cm.setTorchMode(camId, torchOn.value)
+                                }
+                            }
+                            showReactorMenu = false
+                        }, modifier = Modifier.fillMaxWidth()) { Text(if (torchOn.value) "Turn torch off" else "Turn torch on") }
+                        TextButton(onClick = {
+                            com.jarvis.launcher.service.JarvisAccessibilityService.instance?.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_TAKE_SCREENSHOT)
+                            showReactorMenu = false
+                        }, modifier = Modifier.fillMaxWidth()) { Text("Take screenshot") }
+                        TextButton(onClick = {
+                            runCatching {
+                                val nm = context.getSystemService(android.app.NotificationManager::class.java)
+                                val on = nm.currentInterruptionFilter == android.app.NotificationManager.INTERRUPTION_FILTER_ALL
+                                nm.setInterruptionFilter(if (on) android.app.NotificationManager.INTERRUPTION_FILTER_NONE else android.app.NotificationManager.INTERRUPTION_FILTER_ALL)
+                            }
+                            showReactorMenu = false
+                        }, modifier = Modifier.fillMaxWidth()) { Text("Toggle Do Not Disturb") }
+                        TextButton(onClick = {
+                            runCatching { context.startActivity(Intent(Settings.ACTION_AIRPLANE_MODE_SETTINGS)) }
+                            showReactorMenu = false
+                        }, modifier = Modifier.fillMaxWidth()) { Text("Airplane mode settings") }
+                    }
+                },
+                confirmButton = { TextButton(onClick = { showReactorMenu = false }) { Text("Close") } }
             )
         }
 

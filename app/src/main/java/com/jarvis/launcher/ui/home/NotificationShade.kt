@@ -110,6 +110,11 @@ fun NotificationShade(
                 val n = sbn.notification
                 val title = n.extras.getString("android.title") ?: sbn.packageName
                 val text = n.extras.getCharSequence("android.text")?.toString() ?: ""
+                val appIcon = remember(sbn.packageName) {
+                    runCatching {
+                        context.packageManager.getApplicationIcon(sbn.packageName).toBitmapCompat().asImageBitmap()
+                    }.getOrNull()
+                }
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -129,6 +134,13 @@ fun NotificationShade(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.Top
                     ) {
+                        if (appIcon != null) {
+                            androidx.compose.foundation.Image(
+                                bitmap = appIcon,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp).padding(end = 8.dp)
+                            )
+                        }
                         Text(
                             title, color = theme.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
                             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)

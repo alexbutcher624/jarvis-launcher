@@ -2,6 +2,8 @@ package com.jarvis.launcher.ui.home
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,11 +25,13 @@ import com.jarvis.launcher.data.AppInfo
 import com.jarvis.launcher.ui.jarvis.ArcReactor
 import com.jarvis.launcher.ui.theme.LocalLauncherTheme
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun Dock(
     dockApps: List<AppInfo>,
     onLaunch: (AppInfo) -> Unit,
     onJarvisTap: () -> Unit,
+    onJarvisLongPress: (() -> Unit)? = null,
     dockBlur: Boolean,
     iconScale: Float,
     tintIcons: Boolean = false,
@@ -58,7 +62,10 @@ fun Dock(
             Box(
                 modifier = Modifier
                     .size(64.dp)
-                    .clickable(onClick = onJarvisTap),
+                    .combinedClickable(
+                        onClick = onJarvisTap,
+                        onLongClick = { onJarvisLongPress?.invoke() }
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 ArcReactor(size = 62.dp, glowAlpha = reactorGlow)
