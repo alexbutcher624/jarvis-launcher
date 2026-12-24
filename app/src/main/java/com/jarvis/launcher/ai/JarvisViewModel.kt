@@ -27,6 +27,8 @@ class JarvisViewModel(application: Application) : AndroidViewModel(application) 
     private val _messages = MutableStateFlow<List<ChatMessage>>(emptyList())
     val messages: StateFlow<List<ChatMessage>> = _messages
 
+    val routines = app.settings.routines.stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, emptyList())
+
     private val _state = MutableStateFlow(JarvisState.Idle)
     val state: StateFlow<JarvisState> = _state
 

@@ -26,7 +26,7 @@ class MainActivity : FragmentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         hideSystemBars()
         setContent {
-            val themeId by viewModel.themeId.collectAsState(initial = "ios_dark")
+            val themeId by viewModel.effectiveThemeId.collectAsState(initial = "ios_dark")
             val wallpaperId by viewModel.wallpaperId.collectAsState(initial = "ios_dark")
             val accent by viewModel.accent.collectAsState(initial = null)
             JarvisTheme(themeById(themeId, accent)) {

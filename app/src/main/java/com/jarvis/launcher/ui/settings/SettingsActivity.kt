@@ -98,6 +98,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
     val dockApps by viewModel.dockApps.collectAsState()
     val iconTint by viewModel.iconTint.collectAsState()
     val accent by viewModel.accent.collectAsState()
+    val autoTheme by viewModel.autoTheme.collectAsState()
     val hiddenEnabled by viewModel.hiddenEnabled.collectAsState()
     val lockscreen by viewModel.lockscreen.collectAsState()
     val volumeHud by viewModel.volumeHud.collectAsState()
@@ -127,6 +128,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(22.dp)
         ) {
             Section("Appearance") {
+                SwitchRow("Auto day/night theme", autoTheme) { viewModel.update { setAutoTheme(it) } }
                 Text("Theme", fontWeight = FontWeight.SemiBold)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     LauncherThemes.forEach { t ->

@@ -35,6 +35,16 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     val dockAppsSetting = settings.dockApps.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
     val iconTint = settings.iconTint.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val accent = settings.accent.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val recentPackages = settings.recentPackages.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val autoTheme = settings.autoTheme.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    val effectiveThemeId: StateFlow<String> = kotlinx.coroutines.flow.combine(themeId, autoTheme) { id, auto ->
+        if (!auto) id
+        else {
+            val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+            if (hour in 7..18) "ios_light" else "ios_dark"
+        }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, "ios_dark")
     val apps: StateFlow<List<com.jarvis.launcher.data.AppInfo>> =
         appsRepo.apps.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 

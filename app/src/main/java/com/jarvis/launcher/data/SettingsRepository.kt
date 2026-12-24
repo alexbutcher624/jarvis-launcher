@@ -48,7 +48,31 @@ class SettingsRepository(private val context: Context) {
         val ICON_TINT = booleanPreferencesKey("icon_tint")
         val ACCENT = stringPreferencesKey("accent_hex")
         val ROUTINES = stringSetPreferencesKey("routines")
+        val RECENT = stringSetPreferencesKey("recent_packages")
+        val AUTO_THEME = booleanPreferencesKey("auto_theme")
     }
+
+    private val RECENT_JSON = stringPreferencesKey("recent_json")
+
+    val recentPackages: Flow<List<String>> = store.data.map { prefs ->
+        runCatching {
+            JSONArray(prefs[RECENT_JSON] ?: "[]").let { arr ->
+                (0 until arr.length()).map { arr.getString(it) }
+            }
+        }.getOrElse { emptyList() }
+    }
+
+    val autoTheme: Flow<Boolean> = store.data.map { it[AUTO_THEME] ?: false }
+
+    suspend fun addRecent(packageName: String) {
+        val current = store.data.first()[RECENT_JSON]?.let { raw ->
+            runCatching { JSONArray(raw).let { arr -> (0 until arr.length()).map { arr.getString(it) } } }.getOrElse { emptyList() }
+        } ?: emptyList()
+        val next = (listOf(packageName) + current.filterNot { it == packageName }).take(6)
+        store.edit { it[RECENT_JSON] = JSONArray(next).toString() }
+    }
+
+    suspend fun setAutoTheme(v: Boolean) = store.edit { it[AUTO_THEME] = v }
 
     val routines: Flow<List<Pair<String, String>>> = store.data.map { prefs ->
         (prefs[ROUTINES] ?: emptySet()).mapNotNull { entry ->

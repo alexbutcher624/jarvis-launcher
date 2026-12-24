@@ -80,22 +80,19 @@ fun JarvisSheet(
         Text("JARVIS", color = theme.accentGlow, fontSize = 15.sp, fontWeight = FontWeight.Bold)
         Text(greeting(), color = theme.textSecondary, fontSize = 12.sp)
 
+        val routines by viewModel.routines.collectAsState()
+
         if (messages.isEmpty() && streaming.isEmpty()) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.padding(vertical = 10.dp)
             ) {
+                routines.forEach { (name, command) ->
+                    Chip("▶ $name") { viewModel.runRoutine(name, command) }
+                }
                 listOf("Open Chrome", "Set an alarm for 7:30", "What time is it?", "Tell me a joke in Hindi", "Turn on Wi-Fi").forEach { suggestion ->
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(50.dp))
-                            .background(theme.surfaceTranslucent)
-                            .clickable { viewModel.send(suggestion) }
-                            .padding(horizontal = 14.dp, vertical = 8.dp)
-                    ) {
-                        Text(suggestion, color = theme.textPrimary, fontSize = 13.sp)
-                    }
+                    Chip(suggestion) { viewModel.send(suggestion) }
                 }
             }
         }
@@ -141,6 +138,20 @@ fun JarvisSheet(
 }
 
 @Composable
+@Composable
+private fun Chip(label: String, onClick: () -> Unit) {
+    val theme = LocalLauncherTheme.current
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50.dp))
+            .background(theme.surfaceTranslucent)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp)
+    ) {
+        Text(label, color = theme.textPrimary, fontSize = 13.sp)
+    }
+}
+
 private fun greeting(): String {
     val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
     return when (hour) {

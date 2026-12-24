@@ -25,6 +25,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     val dockApps = settings.dockApps.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
     val iconTint = settings.iconTint.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val accent = settings.accent.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val autoTheme = settings.autoTheme.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val hiddenEnabled = settings.hiddenEnabled.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val lockscreen = settings.lockscreenEnabled.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val volumeHud = settings.volumeHud.stateIn(viewModelScope, SharingStarted.Eagerly, true)

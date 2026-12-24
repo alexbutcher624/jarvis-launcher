@@ -6,7 +6,9 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
@@ -36,6 +38,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
@@ -112,8 +115,10 @@ fun HomeScreen(
             return
         }
         val intent = viewModel.appsRepo.launchIntentFor(app.packageName)
-        if (intent != null) context.startActivity(intent)
-        else Toast.makeText(context, "Cannot open ${app.label}", Toast.LENGTH_SHORT).show()
+        if (intent != null) {
+            scope.launch { viewModel.settings.addRecent(app.packageName) }
+            context.startActivity(intent)
+        } else Toast.makeText(context, "Cannot open ${app.label}", Toast.LENGTH_SHORT).show()
     }
 
     Box(
@@ -177,6 +182,34 @@ fun HomeScreen(
                 }
                 IconButton(onClick = { showHiddenUnlock = true }) {
                     Icon(Icons.Filled.Lock, "Hidden apps", tint = Color.White.copy(alpha = 0.85f))
+                }
+            }
+
+            val recents by viewModel.recentPackages.collectAsState()
+            val recentApps = recents.mapNotNull { pkg -> apps.firstOrNull { it.packageName == pkg } }
+            if (query.isBlank() && recentApps.isNotEmpty()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 2.dp),
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
+                ) {
+                    recentApps.forEach { app ->
+                        Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                            Box(
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .clip(appIconShape(iconShape))
+                                    .background(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.12f))
+                                    .clickable { launchApp(app) },
+                                contentAlignment = androidx.compose.ui.Alignment.Center
+                            ) {
+                                Image(
+                                    bitmap = remember(app.packageName) { app.icon.toBitmapCompat().asImageBitmap() },
+                                    contentDescription = app.label,
+                                    modifier = Modifier.size(36.dp)
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
