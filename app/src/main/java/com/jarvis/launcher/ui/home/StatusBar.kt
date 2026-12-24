@@ -1,0 +1,68 @@
+package com.jarvis.launcher.ui.home
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BatteryFull
+import androidx.compose.material.icons.filled.SignalCellularAlt
+import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.jarvis.launcher.ui.theme.LocalLauncherTheme
+import kotlinx.coroutines.delay
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+@Composable
+fun StatusBar(modifier: Modifier = Modifier) {
+    val theme = LocalLauncherTheme.current
+    var time by remember { mutableStateOf(currentTime()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            time = currentTime()
+            delay(1000)
+        }
+    }
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(44.dp)
+            .padding(horizontal = 24.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = time,
+            color = theme.textPrimary,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+        Row(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Filled.SignalCellularAlt, null, tint = theme.textPrimary, modifier = Modifier.height(16.dp))
+            Icon(Icons.Filled.Wifi, null, tint = theme.textPrimary, modifier = Modifier.height(16.dp).padding(horizontal = 6.dp))
+            Icon(Icons.Filled.BatteryFull, null, tint = theme.textPrimary, modifier = Modifier.height(18.dp))
+        }
+    }
+}
+
+private fun currentTime(): String =
+    SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())

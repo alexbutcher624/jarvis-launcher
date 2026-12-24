@@ -1,0 +1,58 @@
+package com.jarvis.launcher.ui.home
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.jarvis.launcher.JarvisApplication
+import com.jarvis.launcher.data.InstalledAppsRepository
+import com.jarvis.launcher.data.SettingsRepository
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+class HomeViewModel(application: Application) : AndroidViewModel(application) {
+
+    val settings: SettingsRepository = (application as JarvisApplication).settings
+    val appsRepo = InstalledAppsRepository(application)
+
+    var splashDone: Boolean = false
+
+    val themeId = settings.theme.stateIn(viewModelScope, SharingStarted.Eagerly, "ios_dark")
+    val wallpaperId = settings.wallpaper.stateIn(viewModelScope, SharingStarted.Eagerly, "ios_dark")
+    val iconShape = settings.iconShape.stateIn(viewModelScope, SharingStarted.Eagerly, "squircle")
+    val iconScale = settings.iconScale.stateIn(viewModelScope, SharingStarted.Eagerly, 1.0f)
+    val showLabels = settings.showLabels.stateIn(viewModelScope, SharingStarted.Eagerly, true)
+    val gridColumns = settings.gridColumns.stateIn(viewModelScope, SharingStarted.Eagerly, 4)
+    val dockBlur = settings.dockBlur.stateIn(viewModelScope, SharingStarted.Eagerly, true)
+    val hiddenApps = settings.hiddenApps.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+    val apps: StateFlow<List<com.jarvis.launcher.data.AppInfo>> =
+        appsRepo.apps.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    init {
+        viewModelScope.launch {
+            val hidden = settings.hiddenApps.stateIn(viewModelScope).value
+            appsRepo.refresh(hidden)
+        }
+        viewModelScope.launch {
+            settings.hiddenApps.collect { hidden -> appsRepo.refresh(hidden) }
+        }
+    }
+
+    fun refreshApps() {
+        viewModelScope.launch {
+            appsRepo.refresh(settings.hiddenApps.stateIn(viewModelScope).value)
+        }
+    }
+
+    companion object {
+        fun factory(application: Application): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                    HomeViewModel(application) as T
+            }
+    }
+}

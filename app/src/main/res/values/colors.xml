@@ -1,0 +1,8 @@
+<resources>
+    <color name="jarvis_bg_dark">#FF05070D</color>
+    <color name="jarvis_cyan">#FF35D6FF</color>
+    <color name="jarvis_blue">#FF2E7BFF</color>
+    <color name="jarvis_gold">#FFFFC857</color>
+    <color name="jarvis_red">#FFFF4D5E</color>
+    <color name="jarvis_surface">#FF0E1420</color>
+</resources>
