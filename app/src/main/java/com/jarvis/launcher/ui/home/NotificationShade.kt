@@ -93,7 +93,12 @@ fun NotificationShade(
             ToggleChip(Icons.Filled.DoNotDisturbOn, "Focus", theme)
         }
 
-        Text("Notifications", color = theme.textSecondary, fontSize = 14.sp, modifier = Modifier.padding(vertical = 6.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Notifications", color = theme.textSecondary, fontSize = 14.sp, modifier = Modifier.weight(1f).padding(vertical = 6.dp))
+            TextButton(onClick = { com.jarvis.launcher.service.NotificationClearer.clearAll(context) }) {
+                Text("Clear all", fontSize = 13.sp)
+            }
+        }
         LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (notifications.isEmpty()) {
                 item {

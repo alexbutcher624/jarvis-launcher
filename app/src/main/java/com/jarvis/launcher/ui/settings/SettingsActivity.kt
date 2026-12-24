@@ -108,6 +108,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
     val primary by viewModel.primary.collectAsState()
     val secondary by viewModel.secondary.collectAsState()
     val apiKeys by viewModel.apiKeys.collectAsState()
+    val routines by viewModel.routines.collectAsState()
 
     var showPinDialog by remember { mutableStateOf(false) }
 
@@ -243,6 +244,34 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                 }
                 PickerRow("Fallback provider", secondary, listOf("none" to "None") + Providers.map { it.id to it.name }) {
                     viewModel.update { setSecondaryProvider(it) }
+                }
+
+                var showRoutineDialog by remember { mutableStateOf(false) }
+                Row(horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Text("Routines", fontWeight = FontWeight.SemiBold)
+                    TextButton(onClick = { showRoutineDialog = true }) { Text("+ Add") }
+                }
+                routines.forEach { (name, command) ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text(name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                            Text(command, fontSize = 12.sp, color = Color.Gray)
+                        }
+                        TextButton(onClick = { viewModel.update { removeRoutine(name) } }) { Text("Delete") }
+                    }
+                }
+                if (showRoutineDialog) {
+                    RoutineDialog(
+                        onSave = { name, command ->
+                            viewModel.update { addRoutine(name, command) }
+                            showRoutineDialog = false
+                        },
+                        onDismiss = { showRoutineDialog = false }
+                    )
                 }
             }
 

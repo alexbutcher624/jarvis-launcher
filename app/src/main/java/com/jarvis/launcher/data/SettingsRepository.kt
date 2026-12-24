@@ -47,6 +47,24 @@ class SettingsRepository(private val context: Context) {
         val DOCK_APPS = stringSetPreferencesKey("dock_apps")
         val ICON_TINT = booleanPreferencesKey("icon_tint")
         val ACCENT = stringPreferencesKey("accent_hex")
+        val ROUTINES = stringSetPreferencesKey("routines")
+    }
+
+    val routines: Flow<List<Pair<String, String>>> = store.data.map { prefs ->
+        (prefs[ROUTINES] ?: emptySet()).mapNotNull { entry ->
+            val parts = entry.split("|", limit = 2)
+            if (parts.size == 2) parts[0] to parts[1] else null
+        }
+    }
+
+    suspend fun addRoutine(name: String, command: String) {
+        val current = store.data.first()[ROUTINES] ?: emptySet()
+        store.edit { it[ROUTINES] = current + "$name|$command" }
+    }
+
+    suspend fun removeRoutine(name: String) {
+        val current = store.data.first()[ROUTINES] ?: emptySet()
+        store.edit { it[ROUTINES] = current.filterNot { it.startsWith("$name|") }.toSet() }
     }
 
     val lockedApps: Flow<Set<String>> = store.data.map { it[LOCKED_APPS] ?: emptySet() }

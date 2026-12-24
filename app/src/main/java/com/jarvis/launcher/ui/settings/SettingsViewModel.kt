@@ -35,6 +35,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     val primary = settings.primaryProvider.stateIn(viewModelScope, SharingStarted.Eagerly, "openai")
     val secondary = settings.secondaryProvider.stateIn(viewModelScope, SharingStarted.Eagerly, "none")
     val apiKeys = settings.apiKeys.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+    val routines = settings.routines.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     fun <T> update(block: suspend SettingsRepository.() -> Unit) {
         viewModelScope.launch { block(settings) }

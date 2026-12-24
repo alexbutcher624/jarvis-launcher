@@ -7,6 +7,7 @@ import android.widget.Toast
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -139,7 +140,14 @@ fun HomeScreen(
                 StatusBar()
             }
 
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .pointerInput(Unit) {
+                        detectTapGestures(onDoubleTap = { jarvisOpen = true })
+                    },
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+            ) {
                 ClockWidget(modifier = Modifier.weight(1f))
                 BatteryRingWidget(modifier = Modifier.padding(end = 24.dp))
             }
@@ -161,7 +169,21 @@ fun HomeScreen(
                 }
             }
 
-            AppGrid(
+            if (query.isNotBlank() && filtered.isEmpty()) {
+                Column(
+                    modifier = Modifier.weight(1f).padding(24.dp),
+                    horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
+                ) {
+                    Text("No apps found for \"$query\"", color = Color.White.copy(alpha = 0.8f), fontSize = 15.sp)
+                    androidx.compose.material3.TextButton(onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=${Uri.encode(query)}"))
+                            )
+                        }
+                    }) { Text("Search the web instead", fontSize = 14.sp) }
+                }
+            } else AppGrid(
                 apps = filtered,
                 columns = columns,
                 rows = 4,

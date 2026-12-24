@@ -130,6 +130,13 @@ class JarvisViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun runRoutine(name: String, command: String) {
+        viewModelScope.launch {
+            _messages.value = _messages.value + ChatMessage("user", "Run routine: $name")
+            send(command)
+        }
+    }
+
     fun speak(text: String) {
         viewModelScope.launch {
             val rate = withContext(Dispatchers.IO) { kotlinx.coroutines.flow.first(app.settings.jarvisVoiceRate) }

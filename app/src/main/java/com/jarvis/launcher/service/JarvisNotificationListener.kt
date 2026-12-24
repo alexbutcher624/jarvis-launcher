@@ -7,6 +7,7 @@ class JarvisNotificationListener : NotificationListenerService() {
 
     override fun onListenerConnected() {
         super.onListenerConnected()
+        NotificationClearer.bind(this)
         refresh()
     }
 
@@ -16,6 +17,11 @@ class JarvisNotificationListener : NotificationListenerService() {
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {
         refresh()
+    }
+
+    fun clearAll() {
+        runCatching { cancelAllNotifications() }
+        NotificationRepository.clear()
     }
 
     private fun refresh() {
