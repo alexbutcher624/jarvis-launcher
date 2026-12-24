@@ -39,12 +39,14 @@ import java.util.Locale
 fun StatusBar(modifier: Modifier = Modifier) {
     val theme = LocalLauncherTheme.current
     val context = LocalContext.current
-    var time by remember { mutableStateOf(currentTime()) }
+    val app = context.applicationContext as com.jarvis.launcher.JarvisApplication
+    val h24 by app.settings.clock24h.collectAsState(initial = false)
+    var time by remember { mutableStateOf(currentTime(h24)) }
     var battery by remember { mutableIntStateOf(100) }
     var charging by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(h24) {
         while (true) {
-            time = currentTime()
+            time = currentTime(h24)
             val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
             val status = context.registerReceiver(null, filter)
             battery = status?.getIntExtra(BatteryManager.EXTRA_LEVEL, 100) ?: 100
@@ -83,5 +85,5 @@ fun StatusBar(modifier: Modifier = Modifier) {
     }
 }
 
-private fun currentTime(): String =
-    SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
+private fun currentTime(h24: Boolean): String =
+    SimpleDateFormat(if (h24) "HH:mm" else "h:mm", Locale.getDefault()).format(Date())

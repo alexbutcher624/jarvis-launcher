@@ -93,6 +93,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
     val showLabels by viewModel.showLabels.collectAsState()
     val gridColumns by viewModel.gridColumns.collectAsState()
     val dockBlur by viewModel.dockBlur.collectAsState()
+    val hideDock by viewModel.hideDock.collectAsState()
     val hiddenApps by viewModel.hiddenApps.collectAsState()
     val lockedApps by viewModel.lockedApps.collectAsState()
     val dockApps by viewModel.dockApps.collectAsState()

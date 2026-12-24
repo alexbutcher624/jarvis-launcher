@@ -22,11 +22,14 @@ import java.util.Locale
 @Composable
 fun ClockWidget(modifier: Modifier = Modifier) {
     val theme = LocalLauncherTheme.current
-    var time by remember { mutableStateOf(currentTime()) }
+    val context = LocalContext.current
+    val app = context.applicationContext as com.jarvis.launcher.JarvisApplication
+    val h24 by app.settings.clock24h.collectAsState(initial = false)
+    var time by remember { mutableStateOf(currentTime(h24)) }
     var date by remember { mutableStateOf(currentDate()) }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(h24) {
         while (true) {
-            time = currentTime()
+            time = currentTime(h24)
             date = currentDate()
             delay(1000)
         }
@@ -37,5 +40,6 @@ fun ClockWidget(modifier: Modifier = Modifier) {
     }
 }
 
-private fun currentTime(): String = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
+private fun currentTime(h24: Boolean): String =
+    SimpleDateFormat(if (h24) "HH:mm" else "h:mm", Locale.getDefault()).format(Date())
 private fun currentDate(): String = SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date())

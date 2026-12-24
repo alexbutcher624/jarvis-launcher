@@ -71,6 +71,7 @@ fun HomeScreen(
     val showLabels by viewModel.showLabels.collectAsState()
     val columns by viewModel.gridColumns.collectAsState()
     val dockBlur by viewModel.dockBlur.collectAsState()
+    val hideDock by viewModel.hideDock.collectAsState()
     val hidden by viewModel.hiddenApps.collectAsState()
     val locked by viewModel.lockedApps.collectAsState()
     val dockSetting by viewModel.dockAppsSetting.collectAsState()
@@ -256,7 +257,7 @@ fun HomeScreen(
                 onLaunch = { app -> launchApp(app) }
             )
 
-            Dock(
+            if (!hideDock) Dock(
                 dockApps = dockApps,
                 onLaunch = { app -> launchApp(app) },
                 onJarvisTap = { jarvisOpen = true },

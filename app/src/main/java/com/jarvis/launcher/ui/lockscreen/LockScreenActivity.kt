@@ -5,6 +5,8 @@ import androidx.activity.compose.setContent
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -75,7 +77,7 @@ class LockScreenActivity : FragmentActivity() {
 }
 
 @Composable
-fun LockScreen(onUnlock: () -> Unit) {
+fun LockScreen(onUnlock: () -> Unit, notificationCount: Int = 0) {
     var time by remember { mutableStateOf(now()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -90,7 +92,12 @@ fun LockScreen(onUnlock: () -> Unit) {
                 Brush.verticalGradient(
                     listOf(Color(0xFF0B1026), Color.Black, Color(0xFF1B0B2E))
                 )
-            ),
+            )
+            .pointerInput(Unit) {
+                detectVerticalDragGestures { _, drag ->
+                    if (drag < -150) onUnlock()
+                }
+            },
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -102,6 +109,12 @@ fun LockScreen(onUnlock: () -> Unit) {
                 text = time,
                 color = Color.White, fontSize = 84.sp, fontWeight = FontWeight.Light
             )
+            if (notificationCount > 0) {
+                Text(
+                    text = "$notificationCount notification${if (notificationCount == 1) "" else "s"}",
+                    color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp, modifier = Modifier.padding(top = 16.dp)
+                )
+            }
             Text(
                 text = "Swipe up or authenticate to unlock",
                 color = Color.White.copy(alpha = 0.6f), fontSize = 14.sp, modifier = Modifier.padding(top = 24.dp)

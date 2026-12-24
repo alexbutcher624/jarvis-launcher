@@ -99,11 +99,13 @@ class JarvisViewModel(application: Application) : AndroidViewModel(application) 
             val secondaryId = withContext(Dispatchers.IO) { kotlinx.coroutines.flow.first(app.settings.secondaryProvider) }
             val history = _messages.value.dropLast(1).map { it.role to it.text }
 
+            fun modelFor(spec: ProviderSpec): String = keys["model:${spec.id}"]?.ifBlank { null } ?: spec.defaultModel
+
             val reply = try {
                 val spec = providerById(primaryId) ?: Providers.first()
                 val key = keys[spec.id].orEmpty()
                 if (key.isBlank()) throw AiException("No API key for ${spec.name}")
-                AiEngine.chat(spec, key, spec.defaultModel, text, history) { delta ->
+                AiEngine.chat(spec, key, modelFor(spec), text, history) { delta ->
                     _streaming.value += delta
                 }
             } catch (e: Exception) {
@@ -112,7 +114,7 @@ class JarvisViewModel(application: Application) : AndroidViewModel(application) 
                         val spec = providerById(secondaryId)!!
                         val key = keys[spec.id].orEmpty()
                         if (key.isBlank()) throw AiException("No API key for ${spec.name}")
-                        AiEngine.chat(spec, key, spec.defaultModel, text, history) { delta ->
+                        AiEngine.chat(spec, key, modelFor(spec), text, history) { delta ->
                             _streaming.value += delta
                         }
                     } catch (e2: Exception) {

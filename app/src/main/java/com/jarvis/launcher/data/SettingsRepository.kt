@@ -51,7 +51,11 @@ class SettingsRepository(private val context: Context) {
         val RECENT = stringSetPreferencesKey("recent_packages")
         val AUTO_THEME = booleanPreferencesKey("auto_theme")
         val HIDE_DOCK = booleanPreferencesKey("hide_dock")
+        val CLOCK_24H = booleanPreferencesKey("clock_24h")
     }
+
+    val clock24h: Flow<Boolean> = store.data.map { it[CLOCK_24H] ?: false }
+    suspend fun setClock24h(v: Boolean) = store.edit { it[CLOCK_24H] = v }
 
     val hideDock: Flow<Boolean> = store.data.map { it[HIDE_DOCK] ?: false }
     suspend fun setHideDock(v: Boolean) = store.edit { it[HIDE_DOCK] = v }
@@ -175,6 +179,13 @@ class SettingsRepository(private val context: Context) {
         val current = store.data.first()[API_KEYS] ?: "{}"
         val json = runCatching { JSONObject(current) }.getOrElse { JSONObject() }
         if (key.isBlank()) json.remove(provider) else json.put(provider, key)
+        store.edit { it[API_KEYS] = json.toString() }
+    }
+
+    suspend fun setModelOverride(provider: String, model: String) {
+        val current = store.data.first()[API_KEYS] ?: "{}"
+        val json = runCatching { JSONObject(current) }.getOrElse { JSONObject() }
+        if (model.isBlank()) json.remove("model:$provider") else json.put("model:$provider", model)
         store.edit { it[API_KEYS] = json.toString() }
     }
 
